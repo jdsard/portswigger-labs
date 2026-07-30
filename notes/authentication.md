@@ -76,3 +76,54 @@ temp-forgot-password-token=ayasj1i6wgd3cdamrsmdz8d1ruw7cwls&username=carlos&new-
 
 changes the password to `test` and enables the attacker to login as `carlos` user and solve the lab.
 
+
+# Lab 4
+
+## Description
+
+This lab is subtly vulnerable to username enumeration and password brute-force attacks. It has an account with a predictable username and password, which can be found in the following wordlists:
+
+- [Candidate usernames](https://portswigger.net/web-security/authentication/auth-lab-usernames)
+- [Candidate passwords](https://portswigger.net/web-security/authentication/auth-lab-passwords)
+
+To solve the lab, enumerate a valid username, brute-force this user's password, then access their account page.
+
+## Solution
+
+Heading to the login page and using credentials:
+
+```
+test:test
+```
+
+returns:
+
+```
+[...]
+<p class=is-warning>Invalid username or password </p>
+[...]
+```
+
+Download the username and password lists, locate the login request to send it to intruder. Then map the payload area to `username`, populate the payload list with the username list. Finally heading to intruder settings and scroll down to `Grep - Extract`, click add and select `Invalid username or password` in the response. Now run the attack and watch closely for a difference. I didn't get it right away because I used `test:test` credentials which is a valid username. The difference is subbtle:
+
+valid username:
+
+```
+[...]
+<p class=is-warning>Invalid username or password </p>
+[...]
+```
+
+invalid username:
+
+```
+[...]
+<p class=is-warning>Invalid username or password.</p>
+[...]
+```
+
+**Note:** After retesting (relaunching test instance) it turns out the username and password are picked randomly from the two lists given for this lab. This means I just had bad luck with the first credentials I used for testing.  
+
+Now that we have a valid username, the password attack is just running intruder with the payload field mapped to `password` and using the password file. This part is straight forward because on correct credentials the page returns 302 instead of 200.
+
+In possession of both the username and password of the account we can log in and solve the lab.
